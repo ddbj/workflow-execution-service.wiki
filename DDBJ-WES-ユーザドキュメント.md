@@ -1,5 +1,5 @@
 - Ver. 0.1.0
-- Last updated: 20230531
+- Last updated: 20230602
 
 本ドキュメントは、DDBJ Workflow Execution Service (WES) の利用者向けドキュメントのドラフトです。
 
@@ -10,7 +10,7 @@
 DDBJ WES に関するユーザーからの質問やリクエストは、全て GitHub repository で管理しています。
 
 - 不具合や不明点: [ddbj/workflow-execution-service/issues](https://github.com/ddbj/workflow-execution-service/issues)
-- 要望や改善の提案: [ddbj/workflow-execution-service/discussions](https://github.com/ddbj/workflow-execution-service/discussions) 
+- 要望や改善の提案: [ddbj/workflow-execution-service/discussions](https://github.com/ddbj/workflow-execution-service/discussions)
 
 一人では解決できない問題がある場合には、WESユーザが集まるコミュニティ [Pitagora Network]() への参加もご検討ください。
 
@@ -115,13 +115,44 @@ DDBJ Workflow Registry は、NIGスパコンで安全に稼動できるワーク
 DDBJ Workflow Registry は Yevis システムを用いて構築された、GitHubベースのワークフロー管理システムです。任意のワークフロー言語で構築されたワークフローを登録可能ですが、ワークフローは Sapporo システムで実行可能であり、かつテストデータを準備する必要があります。
 
 
-## 4. DDBJ WES を使って NIG スパコン上でワークフローを実行する
+## 4. DDBJ WES public instance を使って NIG スパコン上でワークフローを実行する
+
+公開系の DDBJ WES システムを public WES と呼んでいます。 main node x 1, computation node x 3 の 4 台構成で、slurm を使ってジョブを分散実行できます。分散実行を行う場合は後述の通り、専用の workflow runner を選択する必要があります。
 
 ### 4.1. データを準備する
 
-### 4.2. ワークフローをインポートする
+ワークフローに与える入力データを準備します。データをワークフローに与える方法は「WESサーバに直接アップロードする」「データのURLを与える」の2つがあります。
+
+#### 4.1.1. WESサーバに直接アップロードする
+
+作業をしている端末や、ローカルネットワーク内のサーバにデータが置いてある場合に有効です。ワークフローを実行する際に Workflow Attachment として、WES サーバにデータをアップロードします。手間が少ない代わりに、第三者による再現性が失われます。
+
+#### 4.1.2. データのURLを与える
+
+公共データレポジトリに保存されているデータを入力とする場合、あるいは公開可能なデータを入力とする場合に有効です。予めデータをサーバにアップロードしておき、サーバ上のデータがダウンロード可能な状態に設定したのち、データのURLをワークフローに与えます。データをアップロードする手間がかかってしまいますが、同じ場所にデータが置いてある限り、同じ設定ファイルでワークフローを再実行できるため、解析の再現性が向上します。
+
+データをアップロードする先にはいくつかの選択肢があります:
+
+1. 商用クラウドサービス
+
+[Amazon Web Service S3]() などのクラウドサービスの他 [Google Drive]() や [DropBox]() などのサービスでも、データアクセスのためのURLを発行できます。
+
+2. データレポジトリサービス
+
+[Zenodo]() や [FigShare]() などのデータレポジトリは、科学論文などからデータを参照するためのサービスであり、ダウンロードするためのURLだけでなくDOIも発行されます。
+
+3. 自らが管理するサーバ
+
+ファイルサーバを自分で管理する方法です。サーバのメンテナンスの手間や時間的・金銭的コストがかかります。[min.io]() などのアプリケーションを使うことで簡単にオブジェクトストレージサーバを構築することもできます。
+
+### 4.2. DDBJ WES にブラウザからアクセスする
+
+https://ddbj.nig.ac.jp/wes/ にアクセスし、DDBJ WES instance を選択します。
 
 ### 4.3. ワークフローを実行する
 
+表示されるワークフローの一覧から、実行したいワークフローを選択します。選択するとパラメータを入力するためのインターフェースが表示されます。パラメータを入力し、実行します。
+
 ### 4.4. 結果を回収する
 
+ワークフローの実行が完了すると、status が completed に変わります。
